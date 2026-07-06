@@ -1,0 +1,38 @@
+# --- R ---
+.Rhistory
+.Rapp.history
+.RData
+.Ruserdata
+*.Rproj.user/
+.Rproj.user
+*_cache/
+/cache/
+*.utf8.md
+*.knit.md
+
+# --- Session / IDE ---
+.Rhistory
+.DS_Store
+Thumbs.db
+
+# --- Large / generated data (取消注释以忽略数据) ---
+# data/raw/*
+# data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# --- Output (通常可重新生成；如需版本控制请注释掉) ---
+output/figures/*
+output/tables/*
+!output/figures/.gitkeep
+!output/tables/.gitkeep
+
+# --- Rendered reports ---
+reports/*.html
+reports/*.pdf
+reports/*_files/
+
+# --- Environment ---
+.Renviron
+renv/library/
+renv/staging/
