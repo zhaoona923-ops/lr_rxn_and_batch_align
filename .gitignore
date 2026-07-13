@@ -39,6 +39,12 @@ reports/*.html
 reports/*.pdf
 reports/*_files/
 
+# --- Sanger 比对生成物 (由 batch_align.py 重新生成，不纳入版本控制) ---
+sanger_alignment/*_details.txt
+sanger_alignment/*_aligned.fasta
+sanger_alignment/*_report.html
+sanger_alignment/alignment_summary.csv
+
 # --- Environment ---
 .Renviron
 renv/library/
