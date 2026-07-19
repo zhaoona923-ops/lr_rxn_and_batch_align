@@ -25,6 +25,7 @@ import os        # 路径拼接、文件判断
 import sys        # 标准输出编码设置、异常退出
 import csv        # 写出汇总 CSV
 import glob       # 通配符扫描目录下的 .fasta / .fa 文件
+import fnmatch    # 用 glob 通配模式（大小写不敏感）排除指定样本文件
 import html       # 转义文件名等文本，防止破坏 HTML 结构
 import json       # 读取 Gateway 模拟器生成的 feature_map.json
 import argparse   # 解析命令行参数
@@ -887,6 +888,13 @@ def main():
                         help="Do not generate an HTML report per sample (*_report.html)")
     parser.add_argument("--width", type=int, default=60,
                         help="Number of bases shown per line in the detail file (default 60)")
+    parser.add_argument("--exclude", nargs="*", default=["Final_Ref.fasta", "Final_Ref.fa"],
+                        help="Filename glob patterns (case-insensitive) to skip when scanning "
+                             "for samples. Defaults to the gateway_lr_simulator.py assembly output "
+                             "(Final_Ref.fasta / Final_Ref.fa), which is itself a reference and "
+                             "must not be re-aligned as a sample. Pass your own patterns to override, "
+                             "or '--exclude' with no value to clear the default. "
+                             "(*_aligned.fasta and the reference file are always excluded.)")
     parser.add_argument("--feature-map", default=None,
                         help="Path to feature_map.json (from gateway_lr_simulator.py). When given, "
                              "each mismatch/indel is annotated with the plasmid fragment it falls in "
@@ -921,18 +929,35 @@ def main():
         print(f"Feature map : {os.path.basename(fmap_path)}  "
               f"({len(feature_map.get('regions', []))} regions) — mutations will be located to fragments")
 
-    # 扫描样本：支持 .fasta / .fa 输入；排除参考文件本身，以及本脚本自己生成的
-    # *_aligned.fasta，否则每次运行都会把上一轮的对齐结果当成新样本
+    # 扫描样本：支持 .fasta / .fa 输入。排除以下三类，避免把非样本文件当成测序样本：
+    #   1) 参考文件本身；
+    #   2) 本脚本自己生成的 *_aligned.fasta（否则每次运行都会把上轮对齐结果当新样本）；
+    #   3) --exclude 指定的文件（默认含 gateway_lr_simulator.py 产出的 Final_Ref.*，
+    #      它本身就是拼装出来的参考，内容等同 reference，不应再作为样本重复比对）。
+    exclude_patterns = [pat.strip() for pat in args.exclude if pat.strip()]
+
+    def is_excluded(basename):
+        low = basename.lower()
+        if low.endswith("_aligned.fasta"):
+            return True
+        return any(fnmatch.fnmatch(low, pat.lower()) for pat in exclude_patterns)
+
     all_seq = sorted({
         p for pat in ("*.fasta", "*.fa")
         for p in glob.glob(os.path.join(work_dir, pat))
     })
     ref_abs = os.path.abspath(ref_path)
-    samples = [
-        p for p in all_seq
-        if os.path.abspath(p) != ref_abs
-        and not os.path.basename(p).lower().endswith("_aligned.fasta")
-    ]
+    samples, skipped = [], []
+    for p in all_seq:
+        if os.path.abspath(p) == ref_abs:
+            continue  # 参考文件本身，静默跳过
+        if is_excluded(os.path.basename(p)):
+            skipped.append(os.path.basename(p))
+            continue
+        samples.append(p)
+
+    if skipped:
+        print(f"Excluded (not treated as samples): {', '.join(skipped)}")
 
     if not samples:
         sys.exit("[Note] No sample files (.fasta / .fa) to align were found in the directory.")
