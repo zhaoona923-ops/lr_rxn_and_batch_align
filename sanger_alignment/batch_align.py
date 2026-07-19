@@ -630,11 +630,11 @@ HTML_STYLE = """
   pre { font-family:"Consolas","Courier New",monospace; font-size:14px; line-height:1.5;
         white-space:pre; overflow-x:auto; margin:0;
         -webkit-font-feature-settings:"liga" 0; font-variant-ligatures:none; }
-  /* 三种差异的高亮：错配红、插入蓝、缺失橙 */
+  /* Highlight colors for the three difference types: mismatch red, insertion teal, deletion orange */
   .mm  { color:#f14c4c; background:#5a1d1d; font-weight:bold; }
   .ins { color:#4ec9b0; background:#123d38; font-weight:bold; }
   .del { color:#e0a44c; background:#4a3410; font-weight:bold; }
-  /* 按元件分组的突变卡片 */
+  /* Mutation cards grouped by element */
   .cards { margin-bottom:16px; }
   .card { border:1px solid #3c3c3c; border-radius:6px; margin-bottom:10px;
           background:#252526; overflow:hidden; }
@@ -750,7 +750,7 @@ def _render_card(name, events):
         return (
             '<details class="card ok">'
             f'<summary><span class="card-title">{esc(name)}</span>'
-            '<span class="badge ok">&#10004; 无突变 / 完美匹配</span></summary>'
+            '<span class="badge ok">&#10004; No mutations / Perfect match</span></summary>'
             '</details>'
         )
     items = "\n".join(
