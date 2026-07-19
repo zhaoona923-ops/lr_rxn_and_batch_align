@@ -1,0 +1,14 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# batch_align.py 生成的每样本产物（可由脚本重新生成）
+*_aligned.fasta
+*_details.txt
+*_report.html
+alignment_summary.csv
+
+# gateway_lr_simulator.py 拼装出的产物（可由 input/ + 脚本重新生成）
+Final_Ref.fasta
+Final_Ref.gb
+feature_map.json
